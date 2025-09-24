@@ -386,7 +386,10 @@ $$\bar{x}_k \in \mathcal{X}_k \ominus S \quad (18)$$
 $$\bar{u}_k \in \mathcal{U}_k \ominus KS \quad (19)$$
 
 At each sampling location, Tube-EMPC solves the following finite horizon optimal control problem for the nominal system:
-$$\min_{\bar{U}} \sum_{j=k}^{k+N_p-1} l_e(\bar{x}_j, \bar{u}_j) + F(\bar{x}_{k+N_p}) \quad (20)$$
+
+$$
+\min_{\bar{U}} \sum_{j=k}^{k+N_p-1} l_e(\bar{x}_j, \bar{u}_j) + F(\bar{x}_{k+N_p}) \quad (20)
+$$
 
 subject to the tightened constraints and nominal dynamics. The first element of the optimal control sequence is then applied.
 
@@ -396,26 +399,38 @@ The original problem is reformulated into a convex Tube-EMPC model.
 
 #### Objective Function
 The objective function is transformed by introducing an auxiliary variable to handle the logical choices in energy calculation and adding a quadratic terminal penalty term $F(\cdot)$ to ensure stability. The reformulated objective is:
-$$\min \sum_{j=k}^{k+N_p-1} l_{\text{convex}}(\bar{x}_j, \bar{u}_j, \text{aux}_j) + F(\bar{x}_{k+N_p}) \quad (21)$$
+
+$$
+\min \sum_{j=k}^{k+N_p-1} l_{\text{convex}}(\bar{x}_j, \bar{u}_j, \text{aux}_j) + F(\bar{x}_{k+N_p}) \quad (21)
+$$
 
 #### State Equations
+
 - **Velocity/Kinetic Energy Dynamics:** To reduce nonlinearity, the velocity state $v$ is replaced by kinetic energy $e = \frac{1}{2}mv^2$. The resulting non-convex polynomial equation for kinetic energy, $\bar{e}_{j+1} = g(\bar{e}_j, \bar{u}_j)$, is convexified using a first-order Taylor expansion around a conjectured solution $(\tilde{e}_j, \tilde{u}_j)$:
   $$\bar{e}_{j+1} \leq g(\tilde{e}_j, \tilde{u}_j) + \nabla g(\tilde{e}_j, \tilde{u}_j)^T \begin{pmatrix} \bar{e}_j - \tilde{e}_j \\ \bar{u}_j - \tilde{u}_j \end{pmatrix} \quad (22)$$
 
 - **Time Dynamics:** Convex relaxation techniques are used to transform the time equation into a linear equation with an additional convex inequality, involving an introduced relaxation variable.
 
 #### Control Constraints
+
 - The non-convex constraints in the traction constant power region are transformed into convex constraints using the same convex relaxation method.
 
 - The full set of control constraints is expressed as a closed polytopic set $\mathcal{P}_u$. This set is then tightened for the nominal system using the N-step online reachable set $\mathcal{R}_j$:
-  $$\bar{u}_j \in \mathcal{P}_u \ominus K\mathcal{R}_j \quad (23)$$
+
+  $$
+  \bar{u}_j \in \mathcal{P}_u \ominus K\mathcal{R}_j \quad (23)
+  $$
+
   where $\mathcal{R}_{j+1} = (A+BK)\mathcal{R}_j \oplus \mathcal{W}$, with $\mathcal{R}_0 = \{0\}$. The feedback gain $K$ is computed using an LQR algorithm.
 
 #### State Constraints
 - The punctuality (time) constraints are convexified: the upper bound using convex relaxation and the lower bound using convex approximation (linearization).
 
 - All state constraints are reformulated in terms of kinetic energy and collected into a closed polytopic set $\mathcal{P}_x$. This set is tightened similarly to the control constraints:
-  $$\bar{x}_j \in \mathcal{P}_x \ominus \mathcal{R}_j \quad (24)$$
+
+  $$
+  \bar{x}_j \in \mathcal{P}_x \ominus \mathcal{R}_j \quad (24)
+  $$
 
 - The problem includes a terminal constraint set $\mathcal{X}_f$ for the nominal state to ensure recursive feasibility, which is derived using the maximum robust invariant set.
 
@@ -440,7 +455,10 @@ This loop is responsible for solving the nonlinear programming (NLP) problem for
 3. **Convergence Check:** The algorithm checks if the error between the current solution and the previous one has converged below a certain threshold. If not, it updates the linearization point with the new solution and repeats the convexification and solving steps. If it has converged, the inner loop terminates.
 
 Once the inner loop converges, the first element of the calculated optimal control sequence for the nominal system is applied to the actual train system via the feedback law:
-$$u_k = \bar{u}_k^* + K(x_k - \bar{x}_k)$$
+
+$$
+u_k = \bar{u}_k^* + K(x_k - \bar{x}_k)
+$$
 
 The train moves to the next position, and the entire process repeats until the destination is reached.
 
