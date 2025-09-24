@@ -322,143 +322,130 @@ $$
 
 ### 1.2 Operational Constraints
 
-- [cite_start]**Safety Constraint:** The train speed $v(s)$ must never exceed the line speed limit $V_{lim}(s)$ at any position[cite: 61].
-  $$
-  v(s) \le V_{lim}(s) \quad (8)
-  $$
+- **Safety Constraint:** The train speed $v(s)$ must never exceed the line speed limit $V_{\text{lim}}(s)$ at any position.
+  $$v(s) \leq V_{\text{lim}}(s) \quad (8)$$
 
-- [cite_start]**Punctuality Constraint:** The total journey time $T_f$ must be within an allowed margin $\Delta t$ of the scheduled time $T_{set}$[cite: 64, 65].
-  $$
-  T_{set} - \Delta t \le T_f \le T_{set} + \Delta t \quad (9)
-  $$
+- **Punctuality Constraint:** The total journey time $T_f$ must be within an allowed margin $\Delta t$ of the scheduled time $T_{\text{set}}$.
+  $$T_{\text{set}} - \Delta t \leq T_f \leq T_{\text{set}} + \Delta t \quad (9)$$
 
 - **Other Constraints:**
-  - [cite_start]The train must start and end its journey with zero speed[cite: 68].
-    $$
-    v(s_0) = 0, \quad v(s_f) = 0 \quad (10)
-    $$
-  - [cite_start]The applied control force $F(u)$ is limited between the maximum traction and braking forces[cite: 70].
-    $$
-    -F_{brak,max}(v) \le F(u) \le F_{trac,max}(v) \quad (11)
-    $$
-  - [cite_start]In neutral zones ($s \in S_{NA}$), no traction force can be applied[cite: 72, 73].
-    $$
-    F(u) \le 0, \quad \forall s \in S_{NA} \quad (12)
-    $$
+  - The train must start and end its journey with zero speed:
+    $$v(s_0) = 0, \quad v(s_f) = 0 \quad (10)$$
+  
+  - The applied control force $F(u)$ is limited between the maximum traction and braking forces:
+    $$-F_{\text{brak,max}}(v) \leq F(u) \leq F_{\text{trac,max}}(v) \quad (11)$$
+  
+  - In neutral zones ($s \in S_{\text{NA}}$), no traction force can be applied:
+    $$F(u) \leq 0, \quad \forall s \in S_{\text{NA}} \quad (12)$$
 
 ### 1.3 Optimal Control Problem Formulation
 
-[cite_start]By discretizing the system dynamics with respect to position, the problem is formulated as finding a control sequence $U = \{u_0, ..., u_{N-1}\}$ that minimizes the objective function $J$[cite: 75, 77].
+By discretizing the system dynamics with respect to position, the problem is formulated as finding a control sequence $U = \{u_0, \ldots, u_{N-1}\}$ that minimizes the objective function $J$.
 
 **Objective Function:**
-$$
-\min_{U} J = \sum_{k=0}^{N-1} \left( p_1 \frac{F_{trac,k} \Delta s}{\eta_{trac}} + p_1 \frac{F_{eb,k} \Delta s}{\eta_{eb}} - p_1 F_{reg,k} \alpha_{reg} \Delta s + p_2 \frac{(u_k - u_{k-1})^2}{(\Delta s/v_k)^2} \right) \quad (13)
-$$
-subject to the discretized system dynamics and constraints:
-$$
-x_{k+1} = A_k x_k + B_k u_k + w_k \quad (14)
-$$
-$$
-x_k \in \mathcal{X}_k, \quad u_k \in \mathcal{U}_k, \quad w_k \in \mathcal{W} \quad (15)
-$$
-[cite_start]where $x_k$ is the state (speed and time), $u_k$ is the control input, $w_k$ is the uncertainty, $\mathcal{X}_k, \mathcal{U}_k, \mathcal{W}$ are the feasible sets for state, control, and uncertainty, respectively[cite: 76]. [cite_start]The terms in $J$ represent traction energy consumption, electrical braking energy consumption, regenerated energy, and jerk (smoothness)[cite: 79].
+$$\min_{U} J = \sum_{k=0}^{N-1} \left( p_1 \frac{F_{\text{trac},k} \Delta s}{\eta_{\text{trac}}} + p_1 \frac{F_{\text{eb},k} \Delta s}{\eta_{\text{eb}}} - p_1 F_{\text{reg},k} \alpha_{\text{reg}} \Delta s + p_2 \frac{(u_k - u_{k-1})^2}{(\Delta s/v_k)^2} \right) \quad (13)$$
+
+Subject to the discretized system dynamics and constraints:
+$$x_{k+1} = A_k x_k + B_k u_k + w_k \quad (14)$$
+$$x_k \in \mathcal{X}_k, \quad u_k \in \mathcal{U}_k, \quad w_k \in \mathcal{W} \quad (15)$$
+
+Where:
+- $x_k$ is the state (speed and time)
+- $u_k$ is the control input  
+- $w_k$ is the uncertainty
+- $\mathcal{X}_k, \mathcal{U}_k, \mathcal{W}$ are the feasible sets for state, control, and uncertainty respectively
+- The terms in $J$ represent: traction energy consumption, electrical braking energy consumption, regenerated energy, and jerk (smoothness)
 
 ---
 
 ## 2. Solution Method
 
-The formulated problem is a nonlinear, non-convex, multi-objective optimal control problem under uncertainty. [cite_start]To solve it, we utilize the **Robust Tube-based Economic Model Predictive Control (Tube-EMPC)** method[cite: 81, 82].
+The formulated problem is a nonlinear, non-convex, multi-objective optimal control problem under uncertainty. To solve it, we utilize the **Robust Tube-based Economic Model Predictive Control (Tube-EMPC)** method.
 
 ### 2.1 Overview of Robust Tube-EMPC
 
-[cite_start]The core idea of Tube-EMPC is to separate the control of the uncertain actual system from a deterministic nominal system[cite: 84].
+The core idea of Tube-EMPC is to separate the control of the uncertain actual system from a deterministic nominal system.
 
-- **Actual System Dynamics:** $x_{k+1} = f(x_k, u_k, w_k)$
-- [cite_start]**Nominal System Dynamics:** $\bar{x}_{k+1} = f(\bar{x}_k, \bar{u}_k, 0)$ [cite: 85]
+- **Actual System Dynamics:** 
+  $$x_{k+1} = f(x_k, u_k, w_k)$$
+
+- **Nominal System Dynamics:** 
+  $$\bar{x}_{k+1} = f(\bar{x}_k, \bar{u}_k, 0)$$
 
 The control of the actual system is achieved in two parts:
-1.  [cite_start]**Nominal Control ($\bar{u}_k$):** An optimal control sequence is computed for the nominal system to satisfy the economic objectives[cite: 87, 91].
-2.  [cite_start]**Feedback Control:** A feedback law $K$ is used to steer the actual state $x_k$ towards the nominal state $\bar{x}_k$, ensuring that $x_k$ always remains within a robust invariant set (the "tube") $S$ centered on $\bar{x}_k$[cite: 87].
-    $$
-    u_k = \bar{u}_k + K(x_k - \bar{x}_k) \quad (16)
-    $$
-    $$
-    x_k \in \bar{x}_k \oplus S \quad (17)
-    $$
-    [cite_start]where $\oplus$ denotes the Minkowski sum[cite: 88].
 
-[cite_start]To guarantee constraint satisfaction for the actual system, the constraints for the nominal system are tightened using the Pontryagin difference ($\ominus$)[cite: 90]:
-$$
-\bar{x}_k \in \mathcal{X}_k \ominus S \quad (18)
-$$
-$$
-\bar{u}_k \in \mathcal{U}_k \ominus K S \quad (19)
-$$
+1. **Nominal Control ($\bar{u}_k$):** An optimal control sequence is computed for the nominal system to satisfy the economic objectives.
+
+2. **Feedback Control:** A feedback law $K$ is used to steer the actual state $x_k$ towards the nominal state $\bar{x}_k$, ensuring that $x_k$ always remains within a robust invariant set (the "tube") $S$ centered on $\bar{x}_k$:
+   $$u_k = \bar{u}_k + K(x_k - \bar{x}_k) \quad (16)$$
+   $$x_k \in \bar{x}_k \oplus S \quad (17)$$
+   where $\oplus$ denotes the Minkowski sum.
+
+To guarantee constraint satisfaction for the actual system, the constraints for the nominal system are tightened using the Pontryagin difference ($\ominus$):
+$$\bar{x}_k \in \mathcal{X}_k \ominus S \quad (18)$$
+$$\bar{u}_k \in \mathcal{U}_k \ominus KS \quad (19)$$
 
 At each sampling location, Tube-EMPC solves the following finite horizon optimal control problem for the nominal system:
-$$
-\min_{\bar{U}} \sum_{j=k}^{k+N_p-1} l_e(\bar{x}_j, \bar{u}_j) + F(\bar{x}_{k+N_p}) \quad (20)
-$$
-[cite_start]subject to the tightened constraints and nominal dynamics[cite: 91, 92]. The first element of the optimal control sequence is then applied.
+$$\min_{\bar{U}} \sum_{j=k}^{k+N_p-1} l_e(\bar{x}_j, \bar{u}_j) + F(\bar{x}_{k+N_p}) \quad (20)$$
+
+subject to the tightened constraints and nominal dynamics. The first element of the optimal control sequence is then applied.
 
 ### 2.2 Problem Reformulation and Convexification
 
 The original problem is reformulated into a convex Tube-EMPC model.
 
 #### Objective Function
-[cite_start]The objective function is transformed by introducing an auxiliary variable to handle the logical choices in energy calculation and adding a quadratic terminal penalty term $F(\cdot)$ to ensure stability[cite: 100, 101]. The reformulated objective is:
-$$
-\min \sum_{j=k}^{k+N_p-1} l_{convex}(\bar{x}_j, \bar{u}_j, \text{aux}_j) + F(\bar{x}_{k+N_p}) \quad (21)
-$$
+The objective function is transformed by introducing an auxiliary variable to handle the logical choices in energy calculation and adding a quadratic terminal penalty term $F(\cdot)$ to ensure stability. The reformulated objective is:
+$$\min \sum_{j=k}^{k+N_p-1} l_{\text{convex}}(\bar{x}_j, \bar{u}_j, \text{aux}_j) + F(\bar{x}_{k+N_p}) \quad (21)$$
 
 #### State Equations
-- [cite_start]**Velocity/Kinetic Energy Dynamics:** To reduce nonlinearity, the velocity state $v$ is replaced by kinetic energy $e = \frac{1}{2}mv^2$[cite: 103]. [cite_start]The resulting non-convex polynomial equation for kinetic energy, $\bar{e}_{j+1} = g(\bar{e}_j, \bar{u}_j)$, is convexified using a first-order Taylor expansion around a conjectured solution $(\tilde{e}_j, \tilde{u}_j)$[cite: 103, 104]:
-  $$
-  \bar{e}_{j+1} \le g(\tilde{e}_j, \tilde{u}_j) + \nabla g(\tilde{e}_j, \tilde{u}_j)^T \begin{pmatrix} \bar{e}_j - \tilde{e}_j \\ \bar{u}_j - \tilde{u}_j \end{pmatrix} \quad (22)
-  $$
-- [cite_start]**Time Dynamics:** Convex relaxation techniques are used to transform the time equation into a linear equation with an additional convex inequality, involving an introduced relaxation variable[cite: 105, 106].
+- **Velocity/Kinetic Energy Dynamics:** To reduce nonlinearity, the velocity state $v$ is replaced by kinetic energy $e = \frac{1}{2}mv^2$. The resulting non-convex polynomial equation for kinetic energy, $\bar{e}_{j+1} = g(\bar{e}_j, \bar{u}_j)$, is convexified using a first-order Taylor expansion around a conjectured solution $(\tilde{e}_j, \tilde{u}_j)$:
+  $$\bar{e}_{j+1} \leq g(\tilde{e}_j, \tilde{u}_j) + \nabla g(\tilde{e}_j, \tilde{u}_j)^T \begin{pmatrix} \bar{e}_j - \tilde{e}_j \\ \bar{u}_j - \tilde{u}_j \end{pmatrix} \quad (22)$$
+
+- **Time Dynamics:** Convex relaxation techniques are used to transform the time equation into a linear equation with an additional convex inequality, involving an introduced relaxation variable.
 
 #### Control Constraints
-- [cite_start]The non-convex constraints in the traction constant power region are transformed into convex constraints using the same convex relaxation method[cite: 108, 109].
-- The full set of control constraints is expressed as a closed polytopic set $\mathcal{P}_u$. [cite_start]This set is then tightened for the nominal system using the N-step online reachable set $\mathcal{R}_j$[cite: 112]:
-  $$
-  \bar{u}_j \in \mathcal{P}_u \ominus K\mathcal{R}_j \quad (23)
-  $$
-  [cite_start]where $\mathcal{R}_{j+1} = (A+BK)\mathcal{R}_j \oplus \mathcal{W}$, with $\mathcal{R}_0 = \{0\}$[cite: 113]. [cite_start]The feedback gain $K$ is computed using an LQR algorithm[cite: 113].
+- The non-convex constraints in the traction constant power region are transformed into convex constraints using the same convex relaxation method.
+
+- The full set of control constraints is expressed as a closed polytopic set $\mathcal{P}_u$. This set is then tightened for the nominal system using the N-step online reachable set $\mathcal{R}_j$:
+  $$\bar{u}_j \in \mathcal{P}_u \ominus K\mathcal{R}_j \quad (23)$$
+  where $\mathcal{R}_{j+1} = (A+BK)\mathcal{R}_j \oplus \mathcal{W}$, with $\mathcal{R}_0 = \{0\}$. The feedback gain $K$ is computed using an LQR algorithm.
 
 #### State Constraints
-- [cite_start]The punctuality (time) constraints are convexified: the upper bound using convex relaxation and the lower bound using convex approximation (linearization)[cite: 115].
-- All state constraints are reformulated in terms of kinetic energy and collected into a closed polytopic set $\mathcal{P}_x$. [cite_start]This set is tightened similarly to the control constraints[cite: 119]:
-  $$
-  \bar{x}_j \in \mathcal{P}_x \ominus \mathcal{R}_j \quad (24)
-  $$
-- [cite_start]The problem includes a terminal constraint set $\mathcal{X}_f$ for the nominal state to ensure recursive feasibility, which is derived using the maximum robust invariant set[cite: 118].
+- The punctuality (time) constraints are convexified: the upper bound using convex relaxation and the lower bound using convex approximation (linearization).
+
+- All state constraints are reformulated in terms of kinetic energy and collected into a closed polytopic set $\mathcal{P}_x$. This set is tightened similarly to the control constraints:
+  $$\bar{x}_j \in \mathcal{P}_x \ominus \mathcal{R}_j \quad (24)$$
+
+- The problem includes a terminal constraint set $\mathcal{X}_f$ for the nominal state to ensure recursive feasibility, which is derived using the maximum robust invariant set.
 
 ### 2.3 Algorithm Design
 
-[cite_start]A two-layer algorithm based on **Sequential Convex Programming (SCP)** is designed to solve the problem efficiently at each sampling position to meet the needs of actual train control. [cite: 123] The algorithm is structured as follows:
+A two-layer algorithm based on **Sequential Convex Programming (SCP)** is designed to solve the problem efficiently at each sampling position to meet the needs of actual train control. The algorithm is structured as follows:
 
--   **Outer Loop (Tube-EMPC Iteration):** This is the main control loop that executes at each discrete position step along the journey. Its primary responsibilities are:
-    1.  [cite_start]**State Update:** Receives the current measured state of the actual train system. [cite: 125]
-    2.  [cite_start]**Feedback Control Law Calculation:** Computes the feedback gain matrix $K$ for the feedback controller. [cite: 125]
-    3.  [cite_start]**Online Reachable Set Calculation:** Computes the sequence of reachable sets ($\mathcal{R}_j$) required for tightening the state and control constraints for the nominal system over the prediction horizon. [cite: 125]
+#### Outer Loop (Tube-EMPC Iteration)
+This is the main control loop that executes at each discrete position step along the journey. Its primary responsibilities are:
 
--   **Inner Loop (SCP for NLP):** This loop is responsible for solving the nonlinear programming (NLP) problem formulated in the previous sections. Since direct solution is intractable, it employs an iterative SCP approach:
-    1.  [cite_start]**Convexification:** The non-convex problem is transformed into a convex optimization problem using the convex approximation and relaxation techniques described earlier (e.g., Taylor expansion around the solution from the previous iteration). [cite: 125]
-    2.  [cite_start]**Solving the Convex Problem:** The resulting convex problem is solved using standard, efficient solvers to find the optimal control and state trajectory for the nominal system. [cite: 125]
-    3.  **Convergence Check:** The algorithm checks if the error between the current solution and the previous one has converged below a certain threshold. If not, it updates the linearization point with the new solution and repeats the convexification and solving steps. [cite_start]If it has converged, the inner loop terminates. [cite: 125]
+1. **State Update:** Receives the current measured state of the actual train system.
+2. **Feedback Control Law Calculation:** Computes the feedback gain matrix $K$ for the feedback controller.
+3. **Online Reachable Set Calculation:** Computes the sequence of reachable sets ($\mathcal{R}_j$) required for tightening the state and control constraints for the nominal system over the prediction horizon.
 
-Once the inner loop converges, the first element of the calculated optimal control sequence for the nominal system is applied to the actual train system via the feedback law ($u_k = \bar{u}_k^* + K(x_k - \bar{x}_k)$). [cite_start]The train moves to the next position, and the entire process repeats until the destination is reached. [cite: 121, 125]
+#### Inner Loop (SCP for NLP)
+This loop is responsible for solving the nonlinear programming (NLP) problem formulated in the previous sections. Since direct solution is intractable, it employs an iterative SCP approach:
+
+1. **Convexification:** The non-convex problem is transformed into a convex optimization problem using the convex approximation and relaxation techniques described earlier (e.g., Taylor expansion around the solution from the previous iteration).
+
+2. **Solving the Convex Problem:** The resulting convex problem is solved using standard, efficient solvers to find the optimal control and state trajectory for the nominal system.
+
+3. **Convergence Check:** The algorithm checks if the error between the current solution and the previous one has converged below a certain threshold. If not, it updates the linearization point with the new solution and repeats the convexification and solving steps. If it has converged, the inner loop terminates.
+
+Once the inner loop converges, the first element of the calculated optimal control sequence for the nominal system is applied to the actual train system via the feedback law:
+$$u_k = \bar{u}_k^* + K(x_k - \bar{x}_k)$$
+
+The train moves to the next position, and the entire process repeats until the destination is reached.
 
 ## 3. Conclusions
 
-# Convex_Programming_Based_Tube-EMPC_for_Highspeed_Train_Control
->>>>>>> 21ef13119e1109c0b590104e3b0b145f6ed87c20
-## Acknowledgments
+To achieve the safe, punctual, energy-efficient, and smooth operation of high-speed trains under the influence of uncertain factors, this study first establishes the multi-objective optimal control problem of high-speed train operations. After that, the robust Tube-EMPC approach, which possesses the capability to deal with multi-objective optimal control problems and uncertain factors, is employed to solve the problem. The original problem is then reformulated as a convex Tube-EMPC model, followed by the design of an algorithm for its solution.
 
-- Research supported by [Your Institution/Grant]
-- Thanks to the CVX and MPT3 development teams
-- Train data based on CRH380B specifications
-=======
-# Convex_Programming_Based_Tube-EMPC_for_Highspeed_Train_Control
->>>>>>> 21ef13119e1109c0b590104e3b0b145f6ed87c20
+Simulation experiments conducted under realistic line conditions validate the effectiveness of the proposed method in achieving the safe and punctual operation of high-speed trains under the influence of uncertain factors. Furthermore, a comparative simulation performed between the proposed approach and the tracking-type robust-MPC verifies the superiority of the proposed approach in achieving energy-efficient and smooth operation. The focus of this study is to provide technical support for train-assisted driving and autonomous driving, further advancing the implementation of autonomous driving technology.
