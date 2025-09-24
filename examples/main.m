@@ -1,5 +1,11 @@
 clc;
 clear all;
+
+% Ensure paths are set up correctly
+if ~exist('Cal_RPI', 'file')
+    addpath(genpath('../src'));
+end
+
 Global;
 global NN;
 global T_set;
@@ -10,9 +16,9 @@ global step_s;
 global startStation;
 global endStation;
 
-%% ÒÔ×î´óÄÜÁ¦×îÎªµü´ú³õÊ¼²ÂÏë
-%|¹¤¿öÀàÐÍ
-%0-ÎÞÐ§¹¤¿ö 10-Ç£Òý 20-ºãËÙ 30-¶èÐÐ 40-ÖÆ¶¯
+%% ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Îªï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê¼ï¿½ï¿½ï¿½ï¿½
+%|ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+%0-ï¿½ï¿½Ð§ï¿½ï¿½ï¿½ï¿½ 10-Ç£ï¿½ï¿½ 20-ï¿½ï¿½ï¿½ï¿½ 30-ï¿½ï¿½ï¿½ï¿½ 40-ï¿½Æ¶ï¿½
 [s,pro_v_km,f,T,mode]=MaxCapacityCurve();
 figure(1)
 subplot(1,2,1)
@@ -21,17 +27,17 @@ hold on
 plot(s,pro_v_km,':g','LineWidth',1.5)
 hold on 
 plot(mode(:,2),mode(:,1)*10,'--b','LineWidth',1.0)
-legend('ÏÞËÙ','×î´óÄÜÁ¦ÇúÏß','¹¤¿ö')
+legend('ï¿½ï¿½ï¿½ï¿½','ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½','ï¿½ï¿½ï¿½ï¿½')
 subplot(1,2,2)
 plot(s,f,'r','LineWidth',1.5)
 [Neu_Section,Neu_Section_index]=GetNeuralSection(1,NN);
-%% ²âÊÔ²»±ä¼¯Óë²»µÈÊ½Ô¼ÊøÖ®¼ä×ª»¯
+%% ï¿½ï¿½ï¿½Ô²ï¿½ï¿½ä¼¯ï¿½ë²»ï¿½ï¿½Ê½Ô¼ï¿½ï¿½Ö®ï¿½ï¿½×ªï¿½ï¿½
 % Z=W;
 % kz=k*Z;
 % u_vertex=[-200;267];
 % U = Polyhedron(u_vertex);
 % U_R=U-kz;
-%% È«³ÌÓÅ»¯µÄÊÕÁ²²âÊÔ
+%% È«ï¿½ï¿½ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 current_k=1;
 end_k=NN;
 current_E=0.5;
@@ -41,8 +47,8 @@ T_sect=T_set;
 cur_pos=start_pos;
 flag_Ini=0;
 
-filename1=strcat('MIQP_Result',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx');
-filename2=strcat('SCP_Result-',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx');
+filename1=strcat('../data/MIQP_Result',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx');
+filename2=strcat('../data/SCP_Result-',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx');
 if flag_Ini==1
     State_init=readmatrix(filename1);
     InitialV=State_init(:,2);
@@ -60,11 +66,11 @@ current_size=end_k-current_k+1;
 
 F0=260;
 delta_E=0.5;
-delta_t_L=10;%12ÊÇÐòÁÐÏßÐÔ»¯µÄÊ±¼äÏÂÏÞÔ¼Êø T_end>=Tset-delta£¬Ì«Ð¡»áÊ¹µÃÎÊÌâÎÞ½â
+delta_t_L=10;%12ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô»ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô¼ï¿½ï¿½ T_end>=Tset-deltaï¿½ï¿½Ì«Ð¡ï¿½ï¿½Ê¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Þ½ï¿½
 delta_t_U=1;
-%11ÊÇËÉ³Ú±äÁ¿µÄÊ±¼äÉÏÏÞÔ¼Êø£»T_end<=ÇóºÍ(ds*Z(s))<=Tset+delta£¬Ò»Ö±ÊÇÕâ¸öÔÚ¹ÜÊÕÁ²(×îºóµÄ½á¹ûÊÇ¿¿½üÕâ¸öµÄ£©µ«ÊÇÕæÊµÊ±¼ä»áÍùÐ¡µÄ·½ÏòÆ«Àë£¬Èç¹ûÏÂÏÞÔ¼Êø²»Ê©¼ÓµÄ»°
+%11ï¿½ï¿½ï¿½É³Ú±ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô¼ï¿½ï¿½ï¿½ï¿½T_end<=ï¿½ï¿½ï¿½ï¿½(ds*Z(s))<=Tset+deltaï¿½ï¿½Ò»Ö±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ú¹ï¿½ï¿½ï¿½ï¿½ï¿½(ï¿½ï¿½ï¿½ï¿½ï¿½Ä½ï¿½ï¿½ï¿½ï¿½Ç¿ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ÊµÊ±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ð¡ï¿½Ä·ï¿½ï¿½ï¿½Æ«ï¿½ë£¬ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô¼ï¿½ï¿½ï¿½ï¿½Ê©ï¿½ÓµÄ»ï¿½
 current_error=[0;0];
-%%ÔÚÏß¿É´ïÂ³°ô²»±ä¼¯µÄ¼ÆËã
+%%ï¿½ï¿½ï¿½ß¿É´ï¿½Â³ï¿½ï¿½ï¿½ï¿½ï¿½ä¼¯ï¿½Ä¼ï¿½ï¿½ï¿½
 StepNum=1;
 
 [RPI,K,Z_Matrix,K_Matrix,KZ_robust_Matrix]=Cal_RPI(StepNum,current_k,end_k,E_init,current_error);
@@ -84,7 +90,7 @@ Error_Threshold=(T_sect-current_t)*0.005;
 [E_withRegen,E_withoutRe,T_real,T_sys,State_CVP]=SCP_InnerIteration(2,current_k,end_k,current_E,current_t,end_E,T_sect,E_init,cur_pos,F0,delta_t_L,delta_t_U,delta_E,KZ_robust_Matrix,Z_Matrix);
 
 %State_CVP
-%Î»ÖÃ|ËÙ¶È|ÏµÍ³¼ÆËãÊ±¼ä|Á¦|ÕæÊµÊ±¼ä|ËÉ³Ú±äÁ¿z>1/v|¸¨Öú±äÁ¿W=max(Fe,0)|E
+%Î»ï¿½ï¿½|ï¿½Ù¶ï¿½|ÏµÍ³ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½|ï¿½ï¿½|ï¿½ï¿½ÊµÊ±ï¿½ï¿½|ï¿½É³Ú±ï¿½ï¿½ï¿½z>1/v|ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½W=max(Fe,0)|E
 % figure()
 % plot(State_CVP(:,1),abs(1./State_CVP(:,2)-State_CVP(:,6)))
 % figure()
@@ -96,23 +102,23 @@ ShowSingleOptimizeResults(State_CVP,State_Init,cur_pos,current_k,end_k,E_withReg
 SCP_State=[State_CVP(:,1),State_CVP(:,2),State_CVP(:,5),State_CVP(:,4)];
 
 
-filename_State=strcat('SCP_Result-SCPInit-2-',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx');
+filename_State=strcat('../data/SCP_Result-SCPInit-2-',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx');
 if ~exist(filename_State,'file')
     writematrix(SCP_State,filename_State);
 end
 
-%Î»ÖÃ|ËÙ¶È|Ê±¼ä|Á¦
-State1=readmatrix(strcat('SCP_Result-MAXInit-2-',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx'));
+%Î»ï¿½ï¿½|ï¿½Ù¶ï¿½|Ê±ï¿½ï¿½|ï¿½ï¿½
+State1=readmatrix(strcat('../data/SCP_Result-MAXInit-2-',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx'));
 State_Init1=[s',InitialV,T',(f./1000)'];
 
-State2=readmatrix(strcat('SCP_Result-MIQPInit-2-',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx'));
-State_Init2=readmatrix(strcat('MIQP_Result',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx'));
+State2=readmatrix(strcat('../data/SCP_Result-MIQPInit-2-',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx'));
+State_Init2=readmatrix(strcat('../data/MIQP_Result',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx'));
 
-State3=readmatrix(strcat('SCP_Result-SCPInit-2-',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx'));
-State_Init3=readmatrix(strcat('SCP_Result-',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx'));
+State3=readmatrix(strcat('../data/SCP_Result-SCPInit-2-',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx'));
+State_Init3=readmatrix(strcat('../data/SCP_Result-',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx'));
 
 ShowComparisionResults2(State1,State_Init1,State2,State_Init2,State3,State_Init3,cur_pos,current_k,end_k,E_withRegen,E_withoutRe,T_real,T_sys)
-%% ²âÊÔÄ³¸öµãµ½ÖÕµãµÄÓÅ»¯
+%% ï¿½ï¿½ï¿½ï¿½Ä³ï¿½ï¿½ï¿½ãµ½ï¿½Õµï¿½ï¿½ï¿½ï¿½Å»ï¿½
 % current_k=620;
 % end_k=NN;
 % current_E=1.984110e+02;
@@ -121,7 +127,7 @@ ShowComparisionResults2(State1,State_Init1,State2,State_Init2,State3,State_Init3
 % T_sect=T_set;
 % cur_pos=276158;
 % flag_Ini=0;
-% filename=strcat('InitialGuess',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx');
+% filename=strcat('../data/InitialGuess',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx');
 % if flag_Ini==0
 %     State_init=readmatrix(filename);
 %     InitialV=State_init(:,2);
@@ -137,7 +143,7 @@ ShowComparisionResults2(State1,State_Init1,State2,State_Init2,State3,State_Init3
 % delta_t_U=1;
 % current_error=[10;-5];
 % 
-% % ÔÚÏß¿É´ïÂ³°ô²»±ä¼¯µÄ¼ÆËã
+% % ï¿½ï¿½ï¿½ß¿É´ï¿½Â³ï¿½ï¿½ï¿½ï¿½ï¿½ä¼¯ï¿½Ä¼ï¿½ï¿½ï¿½
 % StepNum=2;
 % tic
 % [RPI,K,Z_Matrix,K_Matrix,KZ_robust_Matrix]=Cal_myRPI(StepNum,current_k,end_k,E_init,current_error);
@@ -150,8 +156,8 @@ ShowComparisionResults2(State1,State_Init1,State2,State_Init2,State3,State_Init3
 % 
 % ShowSingleOptimizeResults(InitialV*3.6,cur_pos,Fe,v,t,W,E_real,T_real,t_end,current_size,s_variables);
 
-%% EMPC²âÊÔ
-% ²âÊÔµ½È«³Ì
+%% EMPCï¿½ï¿½ï¿½ï¿½
+% ï¿½ï¿½ï¿½Ôµï¿½È«ï¿½ï¿½
 start_k=1;
 end_k=NN;
 start_E=1;
@@ -159,13 +165,13 @@ start_t=0;
 end_E=1;
 T_sect=T_set;
 F0=260;
-filename=strcat('InitialGuess',num2str(startStation),'-',num2str(endStation),'-',num2str(990),'.xlsx');
+filename=strcat('../data/InitialGuess',num2str(startStation),'-',num2str(endStation),'-',num2str(990),'.xlsx');
 State_init=readmatrix(filename);
 InitialV=State_init(:,2);
 E_init=0.5.*(InitialV(start_k:end_k)).^2;
 
 delta_E=40;
-delta_t_L=150;%12ÊÇÐòÁÐÏßÐÔ»¯µÄÊ±¼äÏÂÏÞÔ¼Êø T_end>=Tset-delta£¬Ì«Ð¡»áÊ¹µÃÎÊÌâÎÞ½â
+delta_t_L=150;%12ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô»ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô¼ï¿½ï¿½ T_end>=Tset-deltaï¿½ï¿½Ì«Ð¡ï¿½ï¿½Ê¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Þ½ï¿½
 delta_t_U=1;
 [State,NominalState,Disturbance_Used]=EMPC(1,E_init,start_k,end_k,start_E,start_t,end_E,T_sect,F0,delta_t_L,delta_t_U,delta_E);
 start_k=1;
@@ -173,33 +179,33 @@ end_k=NN;
 [EMPC_E_real,EMPC_E_init_,EMPC_RMS_a_real,EMPC_RMS_a_init]=show_EMPC_Results(State(1:NN,:),NominalState(1:NN,:),State_init(1:NN,:),start_k,end_k);
 
 
-%% Tube-EMPC½á¹û´æ´¢ÓëÕ¹Ê¾
-%´¢´æ
-filename_State=strcat('EMPCState-S1-',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx');
+%% Tube-EMPCï¿½ï¿½ï¿½ï¿½ï¿½æ´¢ï¿½ï¿½Õ¹Ê¾
+%ï¿½ï¿½ï¿½ï¿½
+filename_State=strcat('../data/EMPCState-S1-',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx');
 if ~exist(filename_State,'file')
     writematrix(State,filename_State);
 end
 
-filename_NominalState=strcat('EMPCNorminalState-S1-',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx');
+filename_NominalState=strcat('../data/EMPCNorminalState-S1-',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx');
 if ~exist(filename_NominalState,'file')
     writematrix(NominalState,filename_NominalState);
 end
 
-filename_Disturbance=strcat('EMPCDisturbance-S1-',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx');
+filename_Disturbance=strcat('../data/EMPCDisturbance-S1-',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx');
 if ~exist(filename_Disturbance,'file')
     writematrix(Disturbance_Used',filename_Disturbance);
 end
 %Õ¹Ê¾
-filename_State=strcat('EMPCState-S1-',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx');
+filename_State=strcat('../data/EMPCState-S1-',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx');
 if exist(filename_State,'file')
     EMPCState_read=readmatrix(filename_State);
 end
-filename_NominalState=strcat('EMPCNorminalState-S1-',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx');
+filename_NominalState=strcat('../data/EMPCNorminalState-S1-',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx');
 if exist(filename_NominalState,'file')
     EMPCNorminalState_read=readmatrix(filename_NominalState);
 end
 
-filename_iniState=strcat('InitialGuess',num2str(startStation),'-',num2str(endStation),'-',num2str(990),'.xlsx');
+filename_iniState=strcat('../data/InitialGuess',num2str(startStation),'-',num2str(endStation),'-',num2str(990),'.xlsx');
 if exist(filename_iniState,'file')
     EMPCState_init_read=readmatrix(filename_iniState);
 end
@@ -209,7 +215,7 @@ end_k=NN;
 [EMPC_E_real,EMPC_E_init_,EMPC_RMS_a_real,EMPC_RMS_a_init]=show_EMPC_Results(EMPCState_read(1:NN,:),EMPCNorminalState_read(1:NN,:),EMPCState_init_read(1:NN,:),start_k,end_k);
 
 
-%% ¸ú×ÙÐÍMPC-µ¥´ÎÓÅ»¯²âÊÔ-Í¨¹ý7.19
+%% ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½MPC-ï¿½ï¿½ï¿½ï¿½ï¿½Å»ï¿½ï¿½ï¿½ï¿½ï¿½-Í¨ï¿½ï¿½7.19
 clc;
 clear all;
 Global;
@@ -230,7 +236,7 @@ preEnd_k=626;
 cur_E=2.138856e+01;
 cur_t=9.851842e+02;
 
-filename_iniState=strcat('EMPCState',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx');
+filename_iniState=strcat('../data/EMPCState',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx');
 if exist(filename_iniState,'file')
     State_init_read=readmatrix(filename_iniState);
 end
@@ -239,7 +245,7 @@ t_Ref_init=State_init_read(:,3);
 
 
 curpos=State_init_read(cur_k,1);
-%%ÔÚÏß¿É´ïÂ³°ô²»±ä¼¯µÄ¼ÆËã
+%%ï¿½ï¿½ï¿½ß¿É´ï¿½Â³ï¿½ï¿½ï¿½ï¿½ï¿½ä¼¯ï¿½Ä¼ï¿½ï¿½ï¿½
 StepNum=2;
 current_error=[10;-5];
 [RPI,K,Z_Matrix,K_Matrix,KZ_robust_Matrix]=Cal_RPI(StepNum,cur_k,preEnd_k,E_Ref_init(cur_k:preEnd_k),current_error);
@@ -252,7 +258,7 @@ current_error=[10;-5];
 plot(s,v,'r')
 hold on
 plot(s,State_init_read(cur_k:preEnd_k,2),':b')
-%% ¸ú×ÙÐÍMPC-È«¾Ö²âÊÔ
+%% ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½MPC-È«ï¿½Ö²ï¿½ï¿½ï¿½
 clc;
 clear all;
 Global;
@@ -275,8 +281,8 @@ delta_t=300;
 Control_Horizen=1;
 Prediction_Horizon=5;
 
-% filename_iniState=strcat('EMPCState',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx');
-filename_iniState=strcat('SCP_Result',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx');
+% filename_iniState=strcat('../data/EMPCState',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx');
+filename_iniState=strcat('../data/SCP_Result',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx');
 if exist(filename_iniState,'file')
     State_init_read=readmatrix(filename_iniState);
 end
@@ -285,33 +291,33 @@ E_Ref_init=0.5.*State_init_read(:,2).*State_init_read(:,2);
 t_Ref_init=State_init_read(:,3);
 F_Ref_init=State_init_read(:,4);
 E_Ref_init(625)=13;
-filename_Disturbance=strcat('EMPCDisturbance',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx');
+filename_Disturbance=strcat('../data/EMPCDisturbance',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx');
 if exist(filename_Disturbance,'file')
     Disturbance_Used=readmatrix(filename_Disturbance);
 end
 [MPCState,MPCNominalState]=MPC(Disturbance_Used,Control_Horizen,Prediction_Horizon,E_Ref_init,t_Ref_init,start_k,end_k,start_E,start_t,F_start,delta_E,delta_t);
- %% Tube-MPC½á¹û´æ´¢ÓëÕ¹Ê¾
-%´æ´¢
-filename_State=strcat('MPCState',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx');
+ %% Tube-MPCï¿½ï¿½ï¿½ï¿½ï¿½æ´¢ï¿½ï¿½Õ¹Ê¾
+%ï¿½æ´¢
+filename_State=strcat('../data/MPCState',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx');
 if ~exist(filename_State,'file')
     writematrix(MPCState,filename_State);
 end
 
-filename_NominalState=strcat('MPCNorminalState',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx');
+filename_NominalState=strcat('../data/MPCNorminalState',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx');
 if ~exist(filename_NominalState,'file')
     writematrix(MPCNominalState,filename_NominalState);
 end
 
 %Õ¹Ê¾
-filename_State=strcat('MPCState',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx');
+filename_State=strcat('../data/MPCState',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx');
 if exist(filename_State,'file')
     MPCState_read=readmatrix(filename_State);
 end
-filename_NominalState=strcat('MPCNorminalState',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx');
+filename_NominalState=strcat('../data/MPCNorminalState',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx');
 if exist(filename_NominalState,'file')
     MPCNorminalState_read=readmatrix(filename_NominalState);
 end
-filename_iniState=strcat('EMPCState',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx');
+filename_iniState=strcat('../data/EMPCState',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx');
 if exist(filename_iniState,'file')
     MPCState_init_read=readmatrix(filename_iniState);
 end
@@ -320,18 +326,18 @@ start_k=1;
 end_k=NN;
 [MPC_E_real,MPC_E_init_,MPC_RMS_a_real,MPC_RMS_a_init]=show_EMPC_Results(MPCState_read(1:NN,:),MPCNorminalState_read(1:NN,:),MPCState_init_read(1:NN,:),start_k,end_k);
 
-%% MPC-EMPC¶Ô±È
-% ¶ÁÈ¡EMPC½á¹û
-filename_EMPCState=strcat('EMPCState',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx');
+%% MPC-EMPCï¿½Ô±ï¿½
+% ï¿½ï¿½È¡EMPCï¿½ï¿½ï¿½ï¿½
+filename_EMPCState=strcat('../data/EMPCState',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx');
 if exist(filename_EMPCState,'file')
     EMPC_State=readmatrix(filename_EMPCState);
 end
-filename_MPCState=strcat('MPCState',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx');
+filename_MPCState=strcat('../data/MPCState',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx');
 if exist(filename_MPCState,'file')
     MPC_State=readmatrix(filename_MPCState);
 end
 
-filename_RefState=strcat('SCP_Result',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx');
+filename_RefState=strcat('../data/SCP_Result',num2str(startStation),'-',num2str(endStation),'-',num2str(T_set),'.xlsx');
 if exist(filename_RefState,'file')
     Reference_State4MPC=readmatrix(filename_RefState);
 end

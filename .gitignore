@@ -1,0 +1,60 @@
+# MATLAB generated files
+*.asv
+*.mex*
+*.mexw64
+*.mexglx
+*.mexa64
+*.mexmaci64
+
+# MATLAB autosave files
+*.m~
+
+# Compiled MEX files
+*.o
+
+# MATLAB workspace files
+*.mat
+
+# Log files
+*.log
+gurobi.log
+
+# Large simulation result files
+仿真结果/
+仿真结果-数据/
+*.tif
+*.fig
+*.emf
+
+# Excel files (data)
+# Uncomment the following line if you want to ignore all Excel files
+# *.xlsx
+
+# Temporary files
+*.tmp
+*.temp
+
+# CVX log files
+cvx_*
+
+# Solver specific files
+*.lp
+*.mps
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+
+# Backup files
+*~
+*.bak
+*.backup
