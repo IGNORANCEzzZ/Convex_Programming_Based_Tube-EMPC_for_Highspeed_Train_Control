@@ -407,7 +407,10 @@ $$
 #### State Equations
 
 - **Velocity/Kinetic Energy Dynamics:** To reduce nonlinearity, the velocity state $v$ is replaced by kinetic energy $e = \frac{1}{2}mv^2$. The resulting non-convex polynomial equation for kinetic energy, $\bar{e}_{j+1} = g(\bar{e}_j, \bar{u}_j)$, is convexified using a first-order Taylor expansion around a conjectured solution $(\tilde{e}_j, \tilde{u}_j)$:
-  $$\bar{e}_{j+1} \leq g(\tilde{e}_j, \tilde{u}_j) + \nabla g(\tilde{e}_j, \tilde{u}_j)^T \begin{pmatrix} \bar{e}_j - \tilde{e}_j \\ \bar{u}_j - \tilde{u}_j \end{pmatrix} \quad (22)$$
+
+$$
+\bar{e}_{j+1} \leq g(\tilde{e}_j, \tilde{u}_j) + \nabla g(\tilde{e}_j, \tilde{u}_j)^T \begin{pmatrix} \bar{e}_j - \tilde{e}_j \\ \bar{u}_j - \tilde{u}_j \end{pmatrix} \quad (22)
+$$
 
 - **Time Dynamics:** Convex relaxation techniques are used to transform the time equation into a linear equation with an additional convex inequality, involving an introduced relaxation variable.
 
@@ -417,20 +420,21 @@ $$
 
 - The full set of control constraints is expressed as a closed polytopic set $\mathcal{P}_u$. This set is then tightened for the nominal system using the N-step online reachable set $\mathcal{R}_j$:
 
-  $$
-  \bar{u}_j \in \mathcal{P}_u \ominus K\mathcal{R}_j \quad (23)
-  $$
+$$
+\bar{u}_j \in \mathcal{P}_u \ominus K\mathcal{R}_j \quad (23)
+$$
 
-  where $\mathcal{R}_{j+1} = (A+BK)\mathcal{R}_j \oplus \mathcal{W}$, with $\mathcal{R}_0 = \{0\}$. The feedback gain $K$ is computed using an LQR algorithm.
+where $\mathcal{R}_{j+1} = (A+BK)\mathcal{R}_j \oplus \mathcal{W}$, with $\mathcal{R}_0 = \{0\}$. The feedback gain $K$ is computed using an LQR algorithm.
 
 #### State Constraints
+
 - The punctuality (time) constraints are convexified: the upper bound using convex relaxation and the lower bound using convex approximation (linearization).
 
 - All state constraints are reformulated in terms of kinetic energy and collected into a closed polytopic set $\mathcal{P}_x$. This set is tightened similarly to the control constraints:
 
-  $$
-  \bar{x}_j \in \mathcal{P}_x \ominus \mathcal{R}_j \quad (24)
-  $$
+$$
+\bar{x}_j \in \mathcal{P}_x \ominus \mathcal{R}_j \quad (24)
+$$
 
 - The problem includes a terminal constraint set $\mathcal{X}_f$ for the nominal state to ensure recursive feasibility, which is derived using the maximum robust invariant set.
 
