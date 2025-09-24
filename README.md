@@ -452,6 +452,13 @@ Once the inner loop converges, the first element of the calculated optimal contr
 
 ## 3. Conclusions
 
-[cite_start]To achieve the safe, punctual, energy-efficient, and smooth operation of high-speed trains under the influence of uncertain factors, this study first establishes the multi-objective optimal control problem of high-speed train operations. [cite: 159] [cite_start]After that, the robust Tube-EMPC approach, which possesses the capability to deal with multi-objective optimal control problems and uncertain factors, is employed to solve the problem. [cite: 160] [cite_start]The original problem is then reformulated as a convex Tube-EMPC model, followed by the design of an algorithm for its solution. [cite: 161]
+# Convex_Programming_Based_Tube-EMPC_for_Highspeed_Train_Control
+>>>>>>> 21ef13119e1109c0b590104e3b0b145f6ed87c20
+## Acknowledgments
 
-[cite_start]Simulation experiments conducted under realistic line conditions validate the effectiveness of the proposed method in achieving the safe and punctual operation of high-speed trains under the influence of uncertain factors. [cite: 162] [cite_start]Furthermore, a comparative simulation performed between the proposed approach and the tracking-type robust-MPC verifies the superiority of the proposed approach in achieving energy-efficient and smooth operation. [cite: 163] [cite_start]The focus of this study is to provide technical support for train-assisted driving and autonomous driving, further advancing the implementation of autonomous driving technology. [cite: 164]
+- Research supported by [Your Institution/Grant]
+- Thanks to the CVX and MPT3 development teams
+- Train data based on CRH380B specifications
+=======
+# Convex_Programming_Based_Tube-EMPC_for_Highspeed_Train_Control
+>>>>>>> 21ef13119e1109c0b590104e3b0b145f6ed87c20
